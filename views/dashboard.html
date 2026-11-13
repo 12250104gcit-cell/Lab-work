@@ -1,0 +1,82 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GCIT Dashboard</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+    <header class="header">
+        <a href="/" class="header__logo">
+            <img src="/img/gcit.png" alt="GCIT Logo">
+        </a>
+
+        <nav class="nav nav--user">
+
+            <!-- Links shown when the user is logged out -->
+            <div id="loginLinks">
+                <a href="/login" class="nav__el nav__el--cta">Login</a>
+                <a href="/signup" class="nav__el nav__el--cta">Sign Up</a>
+            </div>
+
+            <!-- Logout button shown when the user is logged in -->
+            <button class="nav__el nav__el--cta logout"
+                    id="logoutBtn"
+                    style="display: none;">
+                Logout
+            </button>
+
+        </nav>
+    </header>
+
+    <main class="main">
+        <section class="section-header">
+            <div class="header__hero">
+                <div class="header__hero-overlay"></div>
+
+                <div class="heading-box">
+                    <h1 class="heading-primary">
+                        <span>Welcome to GCIT</span>
+                    </h1>
+
+                    <div class="heading-box__group">
+                        <p class="heading-box__detail">
+                            Your Learning Journey Starts Here
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-description">
+            <div class="description-box">
+                <h2 class="heading-secondary ma-bt-lg">
+                    Welcome to Your Dashboard
+                </h2>
+
+                <p class="description__text">
+                    Welcome to Gyalpozhing College of Information Technology.
+                    Access your account and explore your learning journey.
+                </p>
+
+                <p class="description__text">
+                    Please log in or create an account to get started.
+                </p>
+
+                <a href="/login" class="btn btn--green">Login</a>
+                <a href="/signup" class="btn btn--white">Create Account</a>
+            </div>
+        </section>
+    </main>
+
+    <!-- Axios -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.27.2/axios.min.js"></script>
+
+    <!-- Dashboard JavaScript -->
+    <script type="module" src="/js/dashboard.js"></script>
+
+</body>
+</html>

@@ -1,10 +1,13 @@
-
 const dotenv = require("dotenv");
+
+// Load environment variables first
+dotenv.config({ path: "./config.env" });
+
+console.log("JWT_SECRET loaded:", !!process.env.JWT_SECRET);
+console.log("JWT_EXPIRES_IN:", process.env.JWT_EXPIRES_IN);
+
 const mongoose = require("mongoose");
 const app = require("./app");
-
-// Load environment variables from config.env
-dotenv.config({ path: "./config.env" });
 
 const port = 4001;
 
