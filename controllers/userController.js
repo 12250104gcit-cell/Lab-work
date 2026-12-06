@@ -61,7 +61,16 @@ exports.updateMe = async (req, res, next) => {
                 photo: updatedUser.photo,
                 role: updatedUser.role
             }),
-            { expires: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000), httpOnly: false, sameSite: 'lax' }
+            {
+                expires: new Date(
+                    Date.now() +
+                    Number(process.env.JWT_COOKIE_EXPIRES_IN) * 24 * 60 * 60 * 1000
+                ),
+                httpOnly: false,
+                path: '/',
+                sameSite: 'lax',
+                secure: process.env.NODE_ENV === 'production'
+            }
         );
 
         res.status(200).json({

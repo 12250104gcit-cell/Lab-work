@@ -17,7 +17,10 @@ const createSendToken = (user, statusCode, res) => {
             Date.now() +
             process.env.JWT_COOKIE_EXPIRES_IN * 24 * 60 * 60 * 1000
         ),
-        httpOnly: true
+        httpOnly: true,
+        path: '/',
+        sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production'
     };
 
     res.cookie('jwt', token, cookieOptions);
@@ -30,11 +33,7 @@ const createSendToken = (user, statusCode, res) => {
             photo: user.photo,
             role: user.role
         }),
-        {
-            expires: cookieOptions.expires,
-            httpOnly: false,
-            sameSite: 'lax'
-        }
+        { ...cookieOptions, httpOnly: false }
     );
 
     res.status(statusCode).json({
@@ -90,11 +89,13 @@ exports.login = async (req, res, next) => {
 exports.logout = (req, res) => {
     res.cookie('jwt', 'loggedout', {
         expires: new Date(Date.now() + 10 * 1000),
-        httpOnly: true
+        httpOnly: true,
+        path: '/'
     });
     res.cookie('token', 'loggedout', {
         expires: new Date(Date.now() + 10 * 1000),
-        httpOnly: false
+        httpOnly: false,
+        path: '/'
     });
 
     res.status(200).json({ status: 'success' });

@@ -12,23 +12,8 @@ const login = async (email, password) => {
             }
         });
         
-        console.log(res);
-
         if (res.data.status === 'success') {
             showAlert('success', 'Logged in successfully');
-
-            const user = res.data.data.user;
-
-            const obj = {
-                name: user.name,
-                email: user.email,
-                photo: user.photo,
-                role: user.role
-            };
-
-            document.cookie = 'token=' + JSON.stringify(obj);
-
-            console.log(document.cookie);
 
             window.setTimeout(() => {
                 location.assign('/');
