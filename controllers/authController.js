@@ -1,5 +1,6 @@
 const User = require('../models/userModels');
 const jwt = require('jsonwebtoken');
+const { promisify } = require('util');
 const AppError = require('../utils/AppError');
 
 const signToken = id => {
@@ -20,6 +21,21 @@ const createSendToken = (user, statusCode, res) => {
     };
 
     res.cookie('jwt', token, cookieOptions);
+    res.cookie(
+        'token',
+        JSON.stringify({
+            _id: user._id,
+            name: user.name,
+            email: user.email,
+            photo: user.photo,
+            role: user.role
+        }),
+        {
+            expires: cookieOptions.expires,
+            httpOnly: false,
+            sameSite: 'lax'
+        }
+    );
 
     res.status(statusCode).json({
         status: 'success',
@@ -76,6 +92,70 @@ exports.logout = (req, res) => {
         expires: new Date(Date.now() + 10 * 1000),
         httpOnly: true
     });
+    res.cookie('token', 'loggedout', {
+        expires: new Date(Date.now() + 10 * 1000),
+        httpOnly: false
+    });
 
     res.status(200).json({ status: 'success' });
+};
+
+exports.protect = async (req, res, next) => {
+    try {
+        let token;
+
+        if (
+            req.headers.authorization &&
+            req.headers.authorization.startsWith('Bearer')
+        ) {
+            token = req.headers.authorization.split(' ')[1];
+        } else if (req.cookies && req.cookies.jwt) {
+            token = req.cookies.jwt;
+        }
+
+        if (!token || token === 'loggedout') {
+            return next(new AppError('You are not logged in! Please log in to get access.', 401));
+        }
+
+        const decoded = await promisify(jwt.verify)(token, process.env.JWT_SECRET);
+        const currentUser = await User.findById(decoded.id);
+
+        if (!currentUser) {
+            return next(new AppError('The user belonging to this token no longer exists.', 401));
+        }
+
+        req.user = currentUser;
+        res.locals.user = currentUser;
+        next();
+    } catch (err) {
+        next(new AppError('Invalid or expired token. Please log in again.', 401));
+    }
+};
+
+exports.restrictTo = (...roles) => (req, res, next) => {
+    if (!roles.includes(req.user.role)) {
+        return next(new AppError('You do not have permission to perform this action', 403));
+    }
+    next();
+};
+
+exports.updatePassword = async (req, res, next) => {
+    try {
+        const user = await User.findById(req.user.id).select('+password');
+
+        if (
+            !req.body.passwordCurrent ||
+            !(await user.correctPassword(req.body.passwordCurrent, user.password))
+        ) {
+            return next(new AppError('Your current password is wrong.', 401));
+        }
+
+        user.password = req.body.password;
+        user.passwordConfirm = req.body.passwordConfirm;
+        await user.save();
+
+        createSendToken(user, 200, res);
+    } catch (err) {
+        next(err);
+    }
 };

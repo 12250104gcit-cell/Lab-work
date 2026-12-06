@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <main class="main">
+        <a href="/" class="btn btn--white">Back to Dashboard</a>
+        <h2 class="heading-secondary ma-bt-lg">My Profile</h2>
+
+        <form id="profileForm" class="profile-form" enctype="multipart/form-data">
+            <div class="form__group">
+                <label class="form__label" for="name">Name</label>
+                <input class="form__input" type="text" id="name" name="name" required>
+            </div>
+            <div class="form__group">
+                <label class="form__label" for="email">Email address</label>
+                <input class="form__input" type="email" id="email" name="email" required>
+            </div>
+            <div class="form__group">
+                <img id="profilePhoto" src="/img/users/default.jpg" alt="Profile photo" class="news-card__image">
+                <label class="form__label" for="photo">Profile photo</label>
+                <input type="file" id="photo" name="photo" accept="image/*">
+            </div>
+            <button class="btn btn--green" type="submit">Save settings</button>
+        </form>
+
+        <form id="passwordForm" class="password-form">
+            <h3 class="heading-secondary ma-bt-md">Change password</h3>
+            <div class="form__group">
+                <label class="form__label" for="passwordCurrent">Current password</label>
+                <input class="form__input" type="password" id="passwordCurrent" minlength="8" required>
+            </div>
+            <div class="form__group">
+                <label class="form__label" for="password">New password</label>
+                <input class="form__input" type="password" id="password" minlength="8" required>
+            </div>
+            <div class="form__group">
+                <label class="form__label" for="passwordConfirm">Confirm new password</label>
+                <input class="form__input" type="password" id="passwordConfirm" minlength="8" required>
+            </div>
+            <button class="btn btn--green" type="submit">Save password</button>
+        </form>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.27.2/axios.min.js"></script>
+    <script type="module" src="/js/myprofile.js"></script>
+</body>
+</html>

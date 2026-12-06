@@ -1,5 +1,77 @@
 
 const User = require('../models/userModels');
+const multer = require('multer');
+const path = require('path');
+const fs = require('fs');
+const AppError = require('../utils/AppError');
+
+const uploadDir = path.join(__dirname, '../public/img/users');
+fs.mkdirSync(uploadDir, { recursive: true });
+
+const multerStorage = multer.diskStorage({
+    destination: (req, file, cb) => cb(null, uploadDir),
+    filename: (req, file, cb) => {
+        const extension = path.extname(file.originalname).toLowerCase();
+        cb(null, `user-${req.user.id}-${Date.now()}${extension}`);
+    }
+});
+
+const multerFilter = (req, file, cb) => {
+    if (file.mimetype.startsWith('image/')) {
+        cb(null, true);
+    } else {
+        cb(new AppError('Not an image! Please upload only images.', 400), false);
+    }
+};
+
+const upload = multer({ storage: multerStorage, fileFilter: multerFilter });
+
+exports.uploadUserPhoto = upload.single('photo');
+
+exports.getMe = (req, res) => {
+    res.status(200).json({
+        status: 'success',
+        data: { user: req.user }
+    });
+};
+
+exports.updateMe = async (req, res, next) => {
+    try {
+        if (req.body.password || req.body.passwordConfirm) {
+            return next(new AppError('This route is not for password updates.', 400));
+        }
+
+        const filteredBody = {};
+        if (req.body.name) filteredBody.name = req.body.name;
+        if (req.body.email) filteredBody.email = req.body.email;
+        if (req.file) filteredBody.photo = req.file.filename;
+
+        const updatedUser = await User.findByIdAndUpdate(
+            req.user.id,
+            filteredBody,
+            { new: true, runValidators: true }
+        );
+
+        res.cookie(
+            'token',
+            JSON.stringify({
+                _id: updatedUser._id,
+                name: updatedUser.name,
+                email: updatedUser.email,
+                photo: updatedUser.photo,
+                role: updatedUser.role
+            }),
+            { expires: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000), httpOnly: false, sameSite: 'lax' }
+        );
+
+        res.status(200).json({
+            status: 'success',
+            data: { user: updatedUser }
+        });
+    } catch (err) {
+        next(err);
+    }
+};
 
 // 1. Get all users
 exports.getAllUsers = async (req, res) => {
